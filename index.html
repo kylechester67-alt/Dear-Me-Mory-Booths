@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snap & Send</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter', sans-serif;
+}
+
+/* 🌫 Apple Style Background */
+body{
+min-height:100vh;
+background: radial-gradient(circle at top,#f8f9ff,#e9ecff,#f5eaff);
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* 🧊 Glass Card */
+.main{
+width:90%;
+max-width:850px;
+padding:30px;
+border-radius:28px;
+backdrop-filter: blur(20px);
+background: rgba(255,255,255,0.55);
+box-shadow:0 20px 50px rgba(0,0,0,0.12);
+text-align:center;
+}
+
+/* ✨ Clean Apple Title */
+h1{
+font-size:2.3rem;
+font-weight:700;
+background: linear-gradient(90deg,#7f8cff,#ff7ad9);
+-webkit-background-clip:text;
+color:transparent;
+}
+
+.subtitle{
+color:#6e6e73;
+margin-bottom:25px;
+}
+
+/* Sections */
+.section{
+margin-top:25px;
+padding:20px;
+border-radius:20px;
+background:white;
+box-shadow:0 8px 25px rgba(0,0,0,0.07);
+}
+
+/* 📸 Photobooth Strip Style */
+video, canvas{
+width:240px;
+background:white;
+padding:10px;
+border-radius:12px;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+margin-top:12px;
+}
+
+/* hide canvas until a photo is taken */
+#canvas{
+	display:none;
+}
+
+/* 💿 Y2K Glossy Button */
+button{
+margin-top:15px;
+padding:13px 28px;
+border-radius:40px;
+border:none;
+font-weight:600;
+cursor:pointer;
+color:white;
+background: linear-gradient(145deg,#9aa5ff,#ff8be0);
+box-shadow:
+inset 0 2px 5px rgba(255,255,255,0.5),
+0 8px 20px rgba(0,0,0,0.2);
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+/* 💌 Letter Area */
+textarea{
+width:100%;
+height:130px;
+margin-top:15px;
+border-radius:14px;
+border:none;
+padding:15px;
+background:#f4f4f7;
+outline:none;
+}
+
+input{
+margin-top:12px;
+padding:10px;
+border-radius:12px;
+border:none;
+background:#f4f4f7;
+}
+
+/* 🎞 Photostrip Container */
+.strip{
+display:flex;
+justify-content:center;
+gap:10px;
+margin-top:15px;
+flex-wrap:wrap;
+}
+
+.strip img{
+width:80px;
+border-radius:8px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Message */
+#message{
+margin-top:15px;
+font-weight:500;
+color:#ff7ad9;
+}
+
+.footer{
+margin-top:15px;
+font-size:12px;
+color:#6e6e73;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+<h1>📸 Snap & Send</h1>
+<p class="subtitle">Capture your moment. Deliver it to your future self.</p>
+
+<div class="section">
+
+<h3>Photobooth</h3>
+
+<video id="video" autoplay muted playsinline></video>
+<br>
+<button onclick="takePhoto()">Take Shot</button>
+
+<canvas id="canvas"></canvas>
+
+<div class="strip" id="strip"></div>
+
+</div>
+
+<div class="section">
+
+<h3>Future Letter</h3>
+
+<textarea id="letter" placeholder="Dear future me..."></textarea>
+
+<input type="date" id="futureDate">
+
+<br>
+<button onclick="saveMemory()">Send to Future</button>
+
+<p id="message"></p>
+
+</div>
+
+<p class="footer">Time capsule memories ✦</p>
+
+</div>
+
+<script>
+
+const video = document.getElementById("video");
+const strip = document.getElementById("strip");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+	.then(stream => {
+		video.srcObject = stream;
+		// some browsers require an explicit play call
+		video.play().catch(() => {});
+	})
+	.catch(err => {
+		console.error('Camera error:', err);
+		document.getElementById('message').innerText = 'Camera unavailable or permission denied.';
+	});
+
+function takePhoto(){
+
+	// ensure video has data
+	if (video.readyState < 2) {
+		alert('Camera not ready — try again');
+		return;
+	}
+
+	const canvas = document.getElementById('canvas');
+	const context = canvas.getContext('2d');
+
+	canvas.width = 240;
+	canvas.height = 180;
+
+	context.drawImage(video, 0, 0, 240, 180);
+
+	// show captured canvas
+	canvas.style.display = 'inline-block';
+
+	/* add to photostrip */
+	let img = document.createElement('img');
+	img.src = canvas.toDataURL('image/png');
+	strip.appendChild(img);
+
+}
+
+function saveMemory(){
+
+const letter = document.getElementById("letter").value;
+const date = document.getElementById("futureDate").value;
+
+if(letter === "" || date === ""){
+alert("Complete everything first!");
+return;
+}
+
+const memory = {
+letter: letter,
+date: date,
+photos: strip.innerHTML
+};
+
+localStorage.setItem("futureMemory", JSON.stringify(memory));
+
+document.getElementById("message").innerText =
+"💿 Memory sealed for future you.";
+}
+
+</script>
+
+</body>
+</html>
